@@ -1,0 +1,10 @@
+namespace: prod
+resources: [../../base]
+replicas:
+  - { name: podinfo, count: 2 }
+patches:
+  - target: { kind: Deployment, name: podinfo }
+    patch: |
+      - op: replace
+        path: /spec/template/spec/containers/0/env/0/value
+        value: "PROD mühiti"

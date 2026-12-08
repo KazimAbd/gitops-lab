@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# kind klasteri + Argo CD
+set -e
+kind get clusters | grep -q gitops || kind create cluster --name gitops --wait 120s
+kubectl create namespace argocd --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply -n argocd --server-side -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+kubectl -n argocd rollout status deploy/argocd-server --timeout=300s
+echo "Argo CD admin parolu:"; kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d; echo

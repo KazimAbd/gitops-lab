@@ -1,0 +1,17 @@
+# App of Apps: bu bir Application clusters/lab qovluğundakı bütün Application-ları idarə edir
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/KazimAbd/gitops-lab.git
+    targetRevision: main
+    path: clusters/lab
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
