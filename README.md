@@ -1,5 +1,7 @@
 # CGOA GitOps Lab
 
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/KazimAbd/gitops-lab?quickstart=1)
+
 CGOA imtahanının 5 bölməsini əllə sınamaq üçün laboratoriya. Mühit: GitHub Codespaces (pulsuz, kart istəmir) → içində `kind` Kubernetes klasteri → Argo CD və Flux.
 
 | İmtahan bölməsi | Çəki | Modul |
