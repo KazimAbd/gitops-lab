@@ -8,3 +8,5 @@ patches:
       - op: replace
         path: /spec/template/spec/containers/0/env/0/value
         value: "PROD mühiti"
+images:
+  - { name: ghcr.io/stefanprodan/podinfo, newTag: 6.7.1 }
