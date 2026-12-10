@@ -7,5 +7,6 @@
     "ghcr.io/devcontainers/features/kubectl-helm-minikube:1": { "minikube": "none" }
   },
   "postCreateCommand": "bash .devcontainer/setup.sh",
+  "postStartCommand": "bash scripts/up.sh > /tmp/up.log 2>&1; bash scripts/ui.sh",
   "forwardPorts": [8080, 9898]
 }
