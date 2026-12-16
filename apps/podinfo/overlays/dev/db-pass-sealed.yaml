@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: db-pass
+  namespace: dev
+spec:
+  encryptedData:
+    password: AgCEvSbSVo3EaRFGIvagHM/1gCtqzvlmcytXGrZyAf8ExdrXUtyTE4K4Quaadn86z+Lbe4c6RO+u1Dj/kaKR2Oo/DkJEQSgDds57pio2Ctt47QrrnTcsnIaXKy5RwxWUnCN27ZSE0pNn69ppEJP/sWwtLj+Dw5Uo/pQ7HojztBg6BvaCO1MlMWgEhJZBYJojuTauJUFdUgWFwcF2buXOOVWITzwc9luOdtIBj3cRLQE5uF3nENd73lQEBqWLeMb/Ue7GpsY2H08jGXylbjNjvJ+ahLEK87varz5CVur1fp+P8PimCQNbNmrPszhBaBiLyD8nmKjS3DwxJp8RLUVp/3fDEPNaBktCNmyDCgYnKFwAD3qzScrDhAojx+u4PwafemsTM3vfOPHGkbfjyZnO6GVisPnKjM9VD8fd+WV8LnONfjEJ/559z9XCX74/t+AWb5hnM+sNBOhuoaGMsBch4QLwGe1oDLKfEQYzhYWL7kv5KoUvolK7VKmnL8J31kBd5AMI4hXDoeNiswQg9vC5ilcSo4YO8HM4w8TiazJyxTjybIl81YsfFfYdKe3l822y6w1rTMTSBym5gY8DaWu5R2eXwbpy6Nvcon0qiBkqjyFGpHp1iyGwLdUFI1Q5/s1o0eNdM1G2gZ3JcSkm4sZzCL+OrJM+4B8V5yaWQHG6jRV0kQ7TowD7N9VG2QUMkpwGDvM10Ti/XWMjkA==
+  template:
+    metadata:
+      name: db-pass
+      namespace: dev

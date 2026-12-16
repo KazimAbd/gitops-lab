@@ -1,5 +1,5 @@
 namespace: dev
-resources: [../../base]
+resources: [../../base, db-pass-sealed.yaml]
 patches:
   - target: { kind: Deployment, name: podinfo }
     patch: |
