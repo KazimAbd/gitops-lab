@@ -23,8 +23,8 @@ spec:
     spec:
       containers:
         - name: podinfo
-          image: ghcr.io/stefanprodan/podinfo:6.7.0
+          image: ghcr.io/stefanprodan/podinfo:6.7.1
           ports: [{ containerPort: 9898 }]
           env:
-            - { name: PODINFO_UI_MESSAGE, value: "Canary v1" }
+            - { name: PODINFO_UI_MESSAGE, value: "Canary v2" }
           readinessProbe: { httpGet: { path: /readyz, port: 9898 } }
