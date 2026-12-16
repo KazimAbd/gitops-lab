@@ -1,0 +1,21 @@
+# Qayda: tətbiq namespace-lərində imic teqi olmalıdır və "latest" ola bilməz (immutable versiya prinsipi)
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: disallow-latest-tag
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: require-pinned-tag
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [dev, staging, prod, canary]
+      validate:
+        message: "İmic teqi sabit olmalıdır: 'latest' və ya teqsiz imic qadağandır."
+        pattern:
+          spec:
+            containers:
+              - image: "*:* & !*:latest"

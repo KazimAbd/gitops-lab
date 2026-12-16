@@ -70,6 +70,23 @@ kubectl argo rollouts get rollout podinfo -n canary --watch   # 2-ci terminalda 
 - **Secrets:** Git-ə sirr açıq yazılmaz → Sealed Secrets ilə şifrəli sirr commit et.
 - **Policy as code:** Kyverno qaydası: `latest` teqli imic qadağan.
 
+Fayllar: `clusters/lab/sealed-secrets.yaml`, `clusters/lab/kyverno.yaml`, `clusters/lab/policies.yaml`, `policies/disallow-latest-tag.yaml`. Hazırlıq: `git pull && bash scripts/m6.sh`.
+
+**Sınaq A — Sealed Secrets:**
+```bash
+kubectl create secret generic db-pass -n dev --from-literal=password=Gizli123 --dry-run=client -o yaml \
+  | kubeseal -o yaml > apps/podinfo/overlays/dev/db-pass-sealed.yaml
+cat apps/podinfo/overlays/dev/db-pass-sealed.yaml      # parol görünmür, yalnız şifrəli mətn
+```
+`apps/podinfo/overlays/dev/kustomization.yaml` → `resources:` siyahısına `- db-pass-sealed.yaml` əlavə et → commit → push.
+Yoxla: `kubectl -n dev get secret db-pass -o jsonpath='{.data.password}' | base64 -d` → `Gizli123`. Açarı yalnız klasterdəki controller bilir.
+
+**Sınaq B — Kyverno (policy as code):**
+1. `kubectl -n dev run test --image=nginx:latest` → **rədd edilir** (qayda işləyir).
+2. GitOps yolu ilə: dev overlay-də imici `latest` et → push → Argo CD sync **uğursuz olur**, səbəbi Kyverno mesajıdır. `git revert` ilə qaytar.
+
+**İmtahan terminləri:** secrets management (Sealed Secrets, SOPS, External Secrets), policy as code (Kyverno, OPA Gatekeeper), admission controller, CI/CD ayrılığı, DevSecOps.
+
 ## M7 — Tooling: Flux ilə müqayisə
 - Eyni podinfo-nu Flux ilə qaldır: `GitRepository` + `Kustomization`.
 - Argo CD (UI, Application CRD) vs Flux (CLI, toolkit controllers) — ikisi də pull-based.
