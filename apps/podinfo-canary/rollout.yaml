@@ -1,0 +1,30 @@
+# Canary: 5 pod var. Mesh olmadan trafik pod sayina gore bolunur: 20% = 1 yeni pod, 60% = 3 yeni pod.
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: podinfo
+spec:
+  replicas: 5
+  revisionHistoryLimit: 3
+  selector: { matchLabels: { app: podinfo } }
+  # yeni versiya 60 san erzinde hazir olmasa -> avtomatik abort (stable versiyaya qayit)
+  progressDeadlineSeconds: 60
+  progressDeadlineAbort: true
+  strategy:
+    canary:
+      steps:
+        - setWeight: 20
+        - pause: {}            # elle tesdiq: kubectl argo rollouts promote podinfo -n canary
+        - setWeight: 60
+        - pause: { duration: 30s }
+        - setWeight: 100
+  template:
+    metadata: { labels: { app: podinfo } }
+    spec:
+      containers:
+        - name: podinfo
+          image: ghcr.io/stefanprodan/podinfo:6.7.0
+          ports: [{ containerPort: 9898 }]
+          env:
+            - { name: PODINFO_UI_MESSAGE, value: "Canary v1" }
+          readinessProbe: { httpGet: { path: /readyz, port: 9898 } }
