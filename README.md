@@ -40,8 +40,30 @@ Git = **state store** (vəziyyət anbarı). Hər dəyişiklik commit-dir.
 - Kustomize: `kustomize build apps/podinfo/overlays/prod` — base + patch.
 
 ## M5 — Patterns: Progressive delivery
-- Argo Rollouts ilə canary: 20% → 50% → 100%, problem olsa avtomatik geri.
-- Sınaq: imici `6.7.1`-ə dəyiş, trafik paylanmasına bax.
+**Fikir:** yeni versiyanı birdən hamıya vermə — əvvəl kiçik hissəyə (canary), yaxşıdırsa addım-addım artır, pisdirsə avtomatik geri qayıt. Hər addımda istinad yenə Git-dir.
+
+Fayllar: `clusters/lab/argo-rollouts.yaml` (Rollouts controller-in özü də Helm chart ilə **GitOps-la** qurulur), `apps/podinfo-canary/rollout.yaml` (`Deployment` yerinə `Rollout`, 5 pod, addımlar 20% → pauza → 60% → 30 san → 100%).
+
+**Hazırlıq** (Codespace terminalında):
+```bash
+git pull
+bash scripts/rollouts.sh        # plagin + dashboard (PORTS → 3100)
+kubectl argo rollouts get rollout podinfo -n canary --watch   # 2-ci terminalda açıq saxla
+```
+
+**Sınaq 1 — uğurlu canary:**
+1. `apps/podinfo-canary/rollout.yaml`-da imici `6.7.1`, mesajı `Canary v2` et → commit → push.
+2. Argo CD dəyişikliyi Git-dən çəkir → Rollout 1 yeni pod (20%) qaldırır və **pauzada dayanır**.
+3. Təsdiq: `kubectl argo rollouts promote podinfo -n canary` → 60% → 30 san → 100%.
+
+**Sınaq 2 — avtomatik geri qayıtma:**
+1. İmici mövcud olmayan `9.9.9` et → commit → push.
+2. Yeni pod qalxa bilmir (ImagePullBackOff) → 60 san sonra `progressDeadlineAbort` → Rollout **Degraded/Aborted**, köhnə 5 pod trafiki saxlayır, istifadəçi heç nə hiss etmir.
+3. Düzgün düzəliş GitOps yolu ilədir: `git revert HEAD` → push. (Klasterdə əl ilə düzəltsən, Git ilə uyğunsuzluq — drift — yaranır.)
+
+**İmtahan terminləri:** progressive delivery, canary, blue-green (alternativ: iki tam mühit, trafik birdən keçir), analysis/metrics-based promotion, abort/rollback, `Rollout` CRD.
+- Sual: Canary ilə blue-green arasında fərq nədir? Hansında resurs ikiqat lazımdır?
+- Sual: Rollout abort olanda Git-dəki desired state nədir və bu niyə "drift" sayılmır, amma düzəldilməlidir?
 
 ## M6 — Related practices
 - **CI vs CD ayrılığı:** CI imic yığır və Git-dəki teqi yeniləyir; CD (Argo CD) yalnız Git-ə baxır.
