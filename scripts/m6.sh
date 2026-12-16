@@ -7,5 +7,5 @@ if ! command -v kubeseal >/dev/null; then
 fi
 kubectl -n kube-system rollout status deploy/sealed-secrets-controller --timeout=300s
 kubectl -n kyverno rollout status deploy/kyverno-admission-controller --timeout=300s
-kubectl get clusterpolicy
+kubectl get validatingpolicy
 echo "Hazir."
